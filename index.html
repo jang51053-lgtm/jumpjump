@@ -63,6 +63,11 @@
                     <span class="text-amber-400">시간:</span>
                     <span id="hud-timer" class="font-bold text-white text-lg">00:00</span>
                 </div>
+                <div class="flex items-center gap-1">
+                    <span class="text-yellow-400">🎟️</span>
+                    <span id="hud-tickets" class="font-bold text-white text-lg">0</span>
+                </div>
+                <button id="btn-claim-tickets" class="hidden sm:inline-block px-2 py-1 bg-yellow-500 hover:bg-yellow-400 active:scale-95 text-slate-950 text-xs font-bold rounded-lg font-kids transition-all" title="모은 뽑기권을 정산받습니다">정산 받기</button>
                 <div class="flex items-center gap-2">
                     <span id="control-mode-badge" class="hidden sm:inline-block px-2 py-0.5 bg-indigo-900 text-indigo-200 text-xs rounded border border-indigo-700 font-sans">드래그 조준 모드</span>
                 </div>
@@ -142,6 +147,9 @@
             <div id="stun-indicator" class="absolute top-1/3 px-4 py-2 bg-rose-950/90 border-2 border-rose-500 text-rose-200 font-kids rounded-2xl text-lg shadow-[0_0_20px_rgba(239,68,68,0.5)] transition-all transform scale-0 pointer-events-none z-40">
                 ⭐ 대추락! 어질어질 기절하여 미끄러집니다! ⭐
             </div>
+
+            <!-- Gacha Ticket Toast Pop-up (chest rewards / claim confirmation) -->
+            <div id="gacha-toast" class="absolute top-1/4 px-5 py-3 bg-yellow-950/90 border-2 border-yellow-400 text-yellow-200 font-kids rounded-2xl text-lg shadow-[0_0_20px_rgba(250,204,21,0.5)] transition-all transform scale-0 pointer-events-none z-40 text-center"></div>
 
         </div>
 
@@ -284,11 +292,13 @@
         const screenVictory = document.getElementById('screen-victory');
         const dragHint = document.getElementById('drag-hint');
         const stunIndicator = document.getElementById('stun-indicator');
+        const gachaToast = document.getElementById('gacha-toast');
 
         const btnPlayDrag = document.getElementById('btn-play-drag');
         const btnPlayButtons = document.getElementById('btn-play-buttons');
         const btnSound = document.getElementById('btn-sound');
         const btnVictoryRetry = document.getElementById('btn-victory-retry');
+        const btnClaimTickets = document.getElementById('btn-claim-tickets');
 
         const mobilePad = document.getElementById('mobile-pad');
         const touchLeft = document.getElementById('touch-left');
@@ -298,6 +308,7 @@
 
         const hudJumps = document.getElementById('hud-jumps');
         const hudTimer = document.getElementById('hud-timer');
+        const hudTickets = document.getElementById('hud-tickets');
         const levelBadge = document.getElementById('level-badge');
         const controlModeBadge = document.getElementById('control-mode-badge');
 
@@ -503,6 +514,24 @@
                 curX = plat.x + plat.w / 2;
                 curY = plat.y;
             }
+
+            // 20층마다(80/60/40/20층) 보상 상자를 배치합니다. 새로운 발판을 만들지 않고
+            // 이미 안전 착지가 검증된 기존 발판 위에 상자를 올려두는 방식이라 도달 가능성에는
+            // 영향이 없습니다.
+            [80, 60, 40, 20].forEach(floorNum => {
+                const targetY = (floorNum - 1) * FLOOR_HEIGHT;
+                let bestIdx = -1, bestDist = Infinity;
+                for (let i = 1; i < list.length; i++) {
+                    const p = list[i];
+                    if (p.isSlippery || p.isMoving || p.isTimingBlock || p.hasChest) continue;
+                    const d = Math.abs(p.y - targetY);
+                    if (d < bestDist) { bestDist = d; bestIdx = i; }
+                }
+                if (bestIdx >= 0) {
+                    list[bestIdx].hasChest = true;
+                    list[bestIdx].chestOpened = false;
+                }
+            });
 
             let finalSteps = null;
             for (let attempt = 0; attempt < 40 && !finalSteps; attempt++) {
@@ -852,9 +881,13 @@
         let timerInterval = null;
         let gameIsOver = false;
 
+        // Gacha ticket rewards (20층마다 보상 상자). 정산 받기 전까지는 재도전해도 유지됩니다.
+        let gachaTickets = 0;
+        let gachaToastTimer = null;
+
         function updateHUD() {
             hudJumps.innerText = totalJumpsCount;
-            
+
             const relativeY = player.y + player.height/2;
             const currentFloor = 1 + Math.floor(relativeY / 600);
             levelBadge.innerText = `${Math.max(1, Math.min(TOTAL_FLOORS, currentFloor))}층 도전 중`;
@@ -864,6 +897,52 @@
             const s = (sec % 60).toString().padStart(2, '0');
             hudTimer.innerText = `${m}:${s}`;
         }
+
+        function updateGachaHUD() {
+            hudTickets.innerText = gachaTickets;
+        }
+
+        function showGachaToast(text) {
+            gachaToast.innerText = text;
+            gachaToast.classList.remove('scale-0');
+            gachaToast.classList.add('scale-100');
+            if (gachaToastTimer) clearTimeout(gachaToastTimer);
+            gachaToastTimer = setTimeout(() => {
+                gachaToast.classList.remove('scale-100');
+                gachaToast.classList.add('scale-0');
+            }, 1600);
+        }
+
+        // 보상 상자를 열어 뽑기권을 지급합니다. 확률: 3개 5% / 2개 25% / 1개 70%
+        function openGachaChest(plat) {
+            const roll = Math.random();
+            let ticketsWon;
+            if (roll < 0.05) ticketsWon = 3;
+            else if (roll < 0.30) ticketsWon = 2;
+            else ticketsWon = 1;
+
+            gachaTickets += ticketsWon;
+            updateGachaHUD();
+            showGachaToast(`🎁 보상 상자 발견! 뽑기권 +${ticketsWon}개 획득!`);
+            playSynthSound('doubleJump');
+
+            for (let i = 0; i < 16; i++) {
+                const angle = (i / 16) * Math.PI * 2;
+                spawnParticle(
+                    plat.x + plat.w / 2, plat.y,
+                    Math.cos(angle) * 4, Math.sin(angle) * 4 - 1,
+                    '#facc15', 3.5, 28
+                );
+            }
+        }
+
+        btnClaimTickets.addEventListener('click', () => {
+            if (gachaTickets <= 0) return;
+            const claimed = gachaTickets;
+            gachaTickets = 0;
+            updateGachaHUD();
+            showGachaToast(`✅ 뽑기권 ${claimed}개 정산 완료!`);
+        });
 
         // Active Platform movements (Moving lift update loop)
         function updatePlatformsPhysics() {
@@ -1100,6 +1179,11 @@
                                 playSynthSound('land');
                             }
                             createDust(player.x + player.width/2, player.y + player.height, 4, '#10b981');
+                        }
+
+                        if (plat.hasChest && !plat.chestOpened) {
+                            plat.chestOpened = true;
+                            openGachaChest(plat);
                         }
 
                         if (plat.isSlippery && !player.isStunned) {
@@ -1610,9 +1694,24 @@
                 } else if (plat.isPipe) {
                     drawTileBrick(ctx, plat.x, relY, plat.w, plat.h, null, 'pipe');
                 } else if (plat.isThrone) {
-                    drawTileBrick(ctx, plat.x, relY, plat.w, plat.h, '#eab308'); 
+                    drawTileBrick(ctx, plat.x, relY, plat.w, plat.h, '#eab308');
                 } else {
                     drawTileBrick(ctx, plat.x, relY, plat.w, plat.h, plat.color);
+                }
+
+                if (plat.hasChest) {
+                    ctx.save();
+                    ctx.font = '26px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    if (plat.chestOpened) {
+                        ctx.globalAlpha = 0.55;
+                        ctx.fillText('📭', plat.x + plat.w / 2, relY - 2);
+                    } else {
+                        const bob = Math.sin(globalTimer * 0.08) * 3;
+                        ctx.fillText('🎁', plat.x + plat.w / 2, relY - 4 + bob);
+                    }
+                    ctx.restore();
                 }
             });
 
@@ -1748,6 +1847,7 @@
 
             setControlMode(mode);
             updateHUD();
+            updateGachaHUD(); // 뽑기권은 정산 받기 전까지 재도전해도 유지됩니다.
         }
 
         function resetGame() {
