@@ -67,10 +67,7 @@
                     <span class="text-yellow-400">🎟️</span>
                     <span id="hud-tickets" class="font-bold text-white text-lg">0</span>
                 </div>
-                <button id="btn-claim-tickets" class="hidden sm:inline-block px-2 py-1 bg-yellow-500 hover:bg-yellow-400 active:scale-95 text-slate-950 text-xs font-bold rounded-lg font-kids transition-all" title="모은 뽑기권을 정산받습니다">정산 받기</button>
-                <div class="flex items-center gap-2">
-                    <span id="control-mode-badge" class="hidden sm:inline-block px-2 py-0.5 bg-indigo-900 text-indigo-200 text-xs rounded border border-indigo-700 font-sans">드래그 조준 모드</span>
-                </div>
+                <button id="btn-claim-tickets" class="inline-block px-1.5 py-1 sm:px-2 text-[10px] sm:text-xs bg-yellow-500 hover:bg-yellow-400 active:scale-95 text-slate-950 font-bold rounded-lg font-kids transition-all" title="모은 뽑기권을 정산받습니다">정산 받기</button>
                 <button id="btn-sound" class="text-lg opacity-90 hover:scale-110 transition-transform p-1" title="소리 켜기/끄기">🔊</button>
             </div>
         </header>
@@ -92,18 +89,16 @@
                 <p class="text-slate-300 text-sm md:text-base max-w-xl mb-6 leading-relaxed font-kids">
                     손그림 속 식은땀 흘리는 귀여운 요정 캐릭터가 되어 꼭대기까지 올라가세요!<br>
                     <span class="text-amber-400 font-bold">이제 약 1층 높이 이상에서 추락하면 스턴(기절)이 걸리며 그대로 아래로 미끄러져 굴러떨어집니다!</span><br>
-                    <span class="text-emerald-400 font-bold">🤸‍♀️ 좌우 가장자리 성벽에 붙어 천천히 미끄러지며(월 슬라이딩) 벽점프를 연속으로 할 수 있습니다!</span>
+                    <span class="text-emerald-400 font-bold">🤸‍♀️ 좌우 가장자리 성벽에 붙어 천천히 미끄러지며(월 슬라이딩) 벽점프를 연속으로 할 수 있습니다!</span><br>
+                    <span class="text-indigo-300 font-bold">🕹️ 방향키/WASD 또는 화면의 터치 컨트롤러로 이동하고, 점프 버튼으로 2단 점프까지!</span>
                 </p>
 
-                <!-- Mode Select Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-lg mb-6">
-                    <button id="btn-play-drag" class="py-4 px-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 border-2 border-emerald-300 font-bold rounded-xl shadow-lg transform active:scale-95 transition-all text-slate-950 font-kids text-lg">
-                        🎯 슬링샷 조준 점프 모드<br>
-                        <span class="text-xs font-sans text-emerald-950 font-semibold">(화면을 드래그해서 방향과 힘 조절!)</span>
-                    </button>
-                    <button id="btn-play-buttons" class="py-4 px-6 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 border-2 border-indigo-400 font-bold rounded-xl shadow-lg transform active:scale-95 transition-all text-white font-kids text-lg">
-                        🕹️ 방향키 + 점프 버튼 모드<br>
-                        <span class="text-xs font-sans text-indigo-200 font-semibold">(화면의 터치식 가상 컨트롤러 조작)</span>
+                <!-- Start Button (슬링샷 드래그 조준 모드는 판정 악용 문제로 제거되었습니다.
+                     이제 방향키+점프 버튼 조작만 지원합니다.) -->
+                <div class="w-full max-w-sm mb-6">
+                    <button id="btn-play-start" class="w-full py-4 px-6 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 border-2 border-indigo-400 font-bold rounded-xl shadow-lg transform active:scale-95 transition-all text-white font-kids text-xl">
+                        🕹️ 시작하기<br>
+                        <span class="text-xs font-sans text-indigo-200 font-semibold">(방향키/WASD 또는 화면 터치 컨트롤러 + 점프 버튼)</span>
                     </button>
                 </div>
 
@@ -137,12 +132,6 @@
                 </button>
             </div>
 
-            <!-- Drag Guide Overlay Hint -->
-            <div id="drag-hint" class="absolute top-4 left-4 bg-slate-900/90 border border-emerald-400/50 rounded-xl px-3 py-1.5 text-xs text-emerald-200 pointer-events-none transition-opacity duration-300 opacity-0 flex items-center gap-1.5 font-kids">
-                <span>🎯</span>
-                <span>마우스나 손가락으로 드래그하여 날려보세요! (스턴 낙하 시 조작 정지!)</span>
-            </div>
-
             <!-- Stun Indicator Pop-up -->
             <div id="stun-indicator" class="absolute top-1/3 px-4 py-2 bg-rose-950/90 border-2 border-rose-500 text-rose-200 font-kids rounded-2xl text-lg shadow-[0_0_20px_rgba(239,68,68,0.5)] transition-all transform scale-0 pointer-events-none z-40">
                 ⭐ 대추락! 어질어질 기절하여 미끄러집니다! ⭐
@@ -167,11 +156,6 @@
 
             <!-- Fast Action Buttons -->
             <div class="flex gap-3">
-                <!-- Change Mode button -->
-                <button id="touch-toggle-mode" class="px-3 py-2 bg-slate-800 border border-slate-600 rounded-xl text-xs text-slate-300 font-kids flex flex-col items-center justify-center">
-                    <span>조작 변경</span>
-                    <span class="text-[10px] text-emerald-400 font-bold">슬링샷 ↔ 버튼</span>
-                </button>
                 <!-- Double Jump Trigger Action Button -->
                 <button id="touch-jump" class="w-24 h-16 bg-emerald-500 active:bg-emerald-400 border-2 border-emerald-300 rounded-2xl flex flex-col items-center justify-center text-base font-kids text-slate-950 font-bold shadow-lg transform active:scale-90 transition-all">
                     <span>점프!</span>
@@ -290,12 +274,10 @@
 
         const screenStart = document.getElementById('screen-start');
         const screenVictory = document.getElementById('screen-victory');
-        const dragHint = document.getElementById('drag-hint');
         const stunIndicator = document.getElementById('stun-indicator');
         const gachaToast = document.getElementById('gacha-toast');
 
-        const btnPlayDrag = document.getElementById('btn-play-drag');
-        const btnPlayButtons = document.getElementById('btn-play-buttons');
+        const btnPlayStart = document.getElementById('btn-play-start');
         const btnSound = document.getElementById('btn-sound');
         const btnVictoryRetry = document.getElementById('btn-victory-retry');
         const btnClaimTickets = document.getElementById('btn-claim-tickets');
@@ -304,13 +286,11 @@
         const touchLeft = document.getElementById('touch-left');
         const touchRight = document.getElementById('touch-right');
         const touchJump = document.getElementById('touch-jump');
-        const touchToggleMode = document.getElementById('touch-toggle-mode');
 
         const hudJumps = document.getElementById('hud-jumps');
         const hudTimer = document.getElementById('hud-timer');
         const hudTickets = document.getElementById('hud-tickets');
         const levelBadge = document.getElementById('level-badge');
-        const controlModeBadge = document.getElementById('control-mode-badge');
 
         const GAME_WIDTH = 800;
         const GAME_HEIGHT = 600;
@@ -319,7 +299,10 @@
         const GRAVITY = 0.38;
         const AIR_CONTROL = 0.42;
         const WALK_SPEED = 4.5;
-        const DRAG_LAUNCH_LIMIT = 18;
+        // Max consecutive wall jumps allowed before a player must land on a real platform again.
+        // Keeps the advertised "연속 벽점프" combo usable for a short burst without letting it
+        // become an infinite climb straight up the walls, bypassing the platforms entirely.
+        const MAX_WALL_JUMP_STREAK = 4;
 
         // Map size: 100 floors, each a 600px tall vertical band
         const TOTAL_FLOORS = 100;
@@ -515,10 +498,10 @@
                 curY = plat.y;
             }
 
-            // 20층마다(80/60/40/20층) 보상 상자를 배치합니다. 새로운 발판을 만들지 않고
-            // 이미 안전 착지가 검증된 기존 발판 위에 상자를 올려두는 방식이라 도달 가능성에는
-            // 영향이 없습니다.
-            [80, 60, 40, 20].forEach(floorNum => {
+            // 10층마다(90/80/70/60/50/40/30/20/10층) 보상 상자를 배치합니다. 새로운 발판을
+            // 만들지 않고 이미 안전 착지가 검증된 기존 발판 위에 상자를 올려두는 방식이라
+            // 도달 가능성에는 영향이 없습니다.
+            [90, 80, 70, 60, 50, 40, 30, 20, 10].forEach(floorNum => {
                 const targetY = (floorNum - 1) * FLOOR_HEIGHT;
                 let bestIdx = -1, bestDist = Infinity;
                 for (let i = 1; i < list.length; i++) {
@@ -569,16 +552,10 @@
             isWallSliding: false,  // Wall slide state
             wallDir: 0,            // -1 for left wall, 1 for right wall
             wallJumpLockTimer: 0,  // Forces player to launch away from wall
+            wallJumpStreak: 0,     // Consecutive wall jumps since the last real platform landing
             jumpCount: 0,
-            maxJumps: 2, 
-            coyoteTimer: 0, 
-            
-            // Slingshot drag system variables
-            isDragging: false,
-            dragStartX: 0,
-            dragStartY: 0,
-            dragCurrentX: 0,
-            dragCurrentY: 0,
+            maxJumps: 2,
+            coyoteTimer: 0,
 
             facing: 1,
             walkAnimFrame: 0,
@@ -623,9 +600,6 @@
                 }
             }
         }
-
-        // Control mode variable
-        let controlMode = 'drag'; 
 
         const keys = {
             a: false,
@@ -685,6 +659,16 @@
 
             if (player.isWallSliding) {
                 // Wall Jump Action - Force diagonal launch to prevent infinite scaling
+                if (player.wallJumpStreak >= MAX_WALL_JUMP_STREAK) {
+                    // Chain exhausted: let go of the wall with no boost. Without this cap, holding
+                    // toward a wall and mashing jump could chain wall-jumps forever and climb the
+                    // entire tower without ever touching a real platform. A real landing (see
+                    // resolveSolidCollisions) resets the streak so normal wall-jump combos still work.
+                    player.isWallSliding = false;
+                    player.isHelpless = true;
+                    return;
+                }
+                player.wallJumpStreak++;
                 player.vy = -10.5;
                 // Launch forcefully away from the wall
                 player.vx = player.wallDir === -1 ? 12.0 : -12.0;
@@ -695,7 +679,7 @@
                 player.jumpCount = 1;
                 totalJumpsCount++;
                 playSynthSound('jump');
-                
+
                 const wallX = player.wallDir === -1 ? 0 : GAME_WIDTH;
                 createDust(wallX, player.y + player.height, 8, '#34d399');
             } else if (player.isGrounded || player.coyoteTimer > 0) {
@@ -729,117 +713,9 @@
             }
         }
 
-        // --- Touch dragging coordinates calculations ---
-        let isTouchDragging = false;
-
-        function getCanvasTouchPos(touch) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = GAME_WIDTH / rect.width;
-            const scaleY = GAME_HEIGHT / rect.height;
-            return {
-                x: (touch.clientX - rect.left) * scaleX,
-                y: (touch.clientY - rect.top) * scaleY
-            };
-        }
-
-        canvas.addEventListener('touchstart', (e) => {
-            if (controlMode !== 'drag' || gameIsOver || player.isHelpless || player.isStunned) return;
-            e.preventDefault();
-            const touch = e.touches[0];
-            const pos = getCanvasTouchPos(touch);
-
-            isTouchDragging = true;
-            player.isDragging = true;
-            player.dragStartX = pos.x;
-            player.dragStartY = pos.y;
-            player.dragCurrentX = pos.x;
-            player.dragCurrentY = pos.y;
-        }, { passive: false });
-
-        canvas.addEventListener('touchmove', (e) => {
-            if (!isTouchDragging || controlMode !== 'drag' || player.isHelpless || player.isStunned) return;
-            e.preventDefault();
-            const touch = e.touches[0];
-            const pos = getCanvasTouchPos(touch);
-            player.dragCurrentX = pos.x;
-            player.dragCurrentY = pos.y;
-        }, { passive: false });
-
-        canvas.addEventListener('touchend', (e) => {
-            if (!isTouchDragging || controlMode !== 'drag' || player.isHelpless || player.isStunned) return;
-            e.preventDefault();
-            isTouchDragging = false;
-            player.isDragging = false;
-
-            const dx = player.dragStartX - player.dragCurrentX;
-            const dy = player.dragStartY - player.dragCurrentY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist > 15) {
-                const power = Math.min(dist * 0.16, DRAG_LAUNCH_LIMIT);
-                const angle = Math.atan2(dy, dx);
-
-                player.vx = Math.cos(angle) * power * 0.85;
-                player.vy = Math.sin(angle) * power * 1.0;
-                player.isGrounded = false;
-                player.jumpCount = 1; 
-                totalJumpsCount++;
-                
-                playSynthSound('jump');
-                createDust(player.x + player.width/2, player.y + player.height, 8, '#10b981');
-            }
-        }, { passive: false });
-
-        // Emulate desktop mouse drag sling
-        let isMouseDragging = false;
-        canvas.addEventListener('mousedown', (e) => {
-            if (controlMode !== 'drag' || gameIsOver || player.isHelpless || player.isStunned) return;
-            e.preventDefault();
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left) * (GAME_WIDTH / rect.width);
-            const mouseY = (e.clientY - rect.top) * (GAME_HEIGHT / rect.height);
-
-            isMouseDragging = true;
-            player.isDragging = true;
-            player.dragStartX = mouseX;
-            player.dragStartY = mouseY;
-            player.dragCurrentX = mouseX;
-            player.dragCurrentY = mouseY;
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            if (!isMouseDragging || player.isHelpless || player.isStunned) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = (e.clientX - rect.left) * (GAME_WIDTH / rect.width);
-            const mouseY = (e.clientY - rect.top) * (GAME_HEIGHT / rect.height);
-            player.dragCurrentX = mouseX;
-            player.dragCurrentY = mouseY;
-        });
-
-        window.addEventListener('mouseup', () => {
-            if (!isMouseDragging || player.isHelpless || player.isStunned) return;
-            isMouseDragging = false;
-            player.isDragging = false;
-
-            const dx = player.dragStartX - player.dragCurrentX;
-            const dy = player.dragStartY - player.dragCurrentY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist > 15) {
-                const power = Math.min(dist * 0.16, DRAG_LAUNCH_LIMIT);
-                const angle = Math.atan2(dy, dx);
-
-                player.vx = Math.cos(angle) * power * 0.85;
-                player.vy = Math.sin(angle) * power * 1.0;
-                player.isGrounded = false;
-                player.jumpCount = 1;
-                totalJumpsCount++;
-
-                playSynthSound('jump');
-                createDust(player.x + player.width/2, player.y + player.height, 8, '#10b981');
-            }
-        });
-
+        // Touch controller input (directional buttons + jump). The slingshot/drag-aim control
+        // scheme was removed entirely: it let a player freeze their velocity mid-air and re-launch
+        // repeatedly, which was an exploitable escape from the platforming/stun mechanics.
         let touchMoveLeft = false;
         let touchMoveRight = false;
 
@@ -847,31 +723,10 @@
         touchLeft.addEventListener('touchend', (e) => { e.preventDefault(); touchMoveLeft = false; });
         touchRight.addEventListener('touchstart', (e) => { e.preventDefault(); if ((!player.isHelpless || player.isSliding) && !player.isStunned) { touchMoveRight = true; player.facing = 1; } });
         touchRight.addEventListener('touchend', (e) => { e.preventDefault(); touchMoveRight = false; });
-        
+
         touchJump.addEventListener('touchstart', (e) => {
             e.preventDefault();
             triggerJump();
-        });
-
-        function setControlMode(mode) {
-            controlMode = mode;
-            if (mode === 'drag') {
-                mobilePad.classList.remove('flex');
-                mobilePad.classList.add('hidden');
-                dragHint.classList.remove('opacity-0');
-                dragHint.classList.add('opacity-100');
-                controlModeBadge.innerText = "🎯 슬링샷 조준 모드";
-            } else {
-                mobilePad.classList.remove('hidden');
-                mobilePad.classList.add('flex');
-                dragHint.classList.remove('opacity-100');
-                dragHint.classList.add('opacity-0');
-                controlModeBadge.innerText = "🕹️ 버튼 이동 모드";
-            }
-        }
-
-        touchToggleMode.addEventListener('click', () => {
-            setControlMode(controlMode === 'drag' ? 'buttons' : 'drag');
         });
 
         // Scoring elements
@@ -881,7 +736,7 @@
         let timerInterval = null;
         let gameIsOver = false;
 
-        // Gacha ticket rewards (20층마다 보상 상자). 정산 받기 전까지는 재도전해도 유지됩니다.
+        // Gacha ticket rewards (10층마다 보상 상자). 정산 받기 전까지는 재도전해도 유지됩니다.
         let gachaTickets = 0;
         let gachaToastTimer = null;
 
@@ -1060,13 +915,6 @@
                 }
             }
 
-            // Freeze if dragging
-            if (player.isDragging) {
-                player.vx = 0;
-                player.vy = 0;
-                return;
-            }
-
             player.vy += GRAVITY;
             // Cap terminal velocity to prevent phasing through platforms during extreme falls
             if (player.vy > 24) player.vy = 24;
@@ -1122,6 +970,7 @@
         function resolveSolidCollisions() {
             let standingOnGround = false;
             let slideActiveThisFrame = false;
+            let standingOnThrone = false;
 
             platforms.forEach(plat => {
                 if (plat.isTimingBlock) {
@@ -1168,6 +1017,11 @@
                         player.y = plat.y - player.height;
                         player.vy = 0;
                         standingOnGround = true;
+                        if (plat.isThrone) standingOnThrone = true;
+                        // Landing on any real platform (not just wall contact) resets the wall-jump
+                        // chain counter, so the wall-jump combo below only ever covers one legitimate
+                        // climbing section instead of letting a player scale the whole tower forever.
+                        player.wallJumpStreak = 0;
 
                         if (plat.isMoving) {
                             player.x += plat.vx;
@@ -1229,8 +1083,12 @@
 
             player.isSliding = slideActiveThisFrame;
 
-            // Goal detection
-            if (player.isGrounded && player.y <= 195 && player.x + player.width/2 > 260 && player.x + player.width/2 < 540) {
+            // Goal detection: any solid landing on the throne platform counts as victory.
+            // (Previously this also required the player's center to fall within a hard-coded
+            // x-range, so landing near either edge of the throne — a perfectly valid landing
+            // by the same collision rules as every other platform — silently didn't trigger
+            // victory. Standing on the throne is now itself sufficient.)
+            if (player.isGrounded && standingOnThrone) {
                 triggerVictory();
             }
         }
@@ -1605,59 +1463,6 @@
             }
         }
 
-        function drawTrajectoryLine() {
-            if (!player.isDragging || player.isHelpless || player.isStunned) return;
-
-            const dx = player.dragStartX - player.dragCurrentX;
-            const dy = player.dragStartY - player.dragCurrentY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < 15) return; 
-
-            const power = Math.min(dist * 0.16, DRAG_LAUNCH_LIMIT);
-            const angle = Math.atan2(dy, dx);
-
-            let simVx = Math.cos(angle) * power * 0.85;
-            let simVy = Math.sin(angle) * power * 1.0;
-            let simX = player.x + player.width / 2;
-            let simY = player.y + player.height / 2;
-
-            ctx.save();
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)'; 
-            ctx.lineWidth = 3.5;
-            ctx.setLineDash([4, 6]);
-
-            ctx.beginPath();
-            ctx.moveTo(simX, simY - camera.y);
-
-            // Simulation step preview
-            for (let t = 0; t < 35; t++) {
-                simVy += GRAVITY;
-                simX += simVx;
-                simY += simVy;
-
-                if (simX < 0) {
-                    simX = 0;
-                    simVx = -simVx * 0.4;
-                }
-                if (simX > GAME_WIDTH) {
-                    simX = GAME_WIDTH;
-                    simVx = -simVx * 0.4;
-                }
-
-                ctx.lineTo(simX, simY - camera.y);
-            }
-            ctx.stroke();
-
-            ctx.restore();
-            ctx.save();
-            ctx.fillStyle = '#10b981';
-            ctx.beginPath();
-            ctx.arc(simX, simY - camera.y, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-
         function drawGame() {
             ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
@@ -1753,10 +1558,6 @@
                 ctx.restore();
             });
 
-            if (!player.isHelpless && !player.isStunned) {
-                drawTrajectoryLine();
-            }
-
             let pose = 'idle';
             if (!player.isGrounded) {
                 pose = 'jump';
@@ -1810,7 +1611,7 @@
             }
         }
 
-        function startGame(mode) {
+        function startGame() {
             platforms = generatePlatforms(); // 매 판마다 발판 배치를 새로 랜덤 생성
             player.x = 400;
             player.y = GROUND_Y - 70;
@@ -1821,6 +1622,7 @@
             player.isStunned = false;
             player.stunTimer = 0;
             player.wallJumpLockTimer = 0;
+            player.wallJumpStreak = 0;
             stunIndicator.classList.remove('scale-100');
             stunIndicator.classList.add('scale-0');
 
@@ -1845,13 +1647,14 @@
             screenVictory.classList.add('hidden');
             screenVictory.classList.remove('flex');
 
-            setControlMode(mode);
+            mobilePad.classList.remove('hidden');
+            mobilePad.classList.add('flex');
             updateHUD();
             updateGachaHUD(); // 뽑기권은 정산 받기 전까지 재도전해도 유지됩니다.
         }
 
         function resetGame() {
-            startGame(controlMode);
+            startGame();
         }
 
         function exitToLobby() {
@@ -1861,16 +1664,14 @@
             screenVictory.classList.add('hidden');
             screenVictory.classList.remove('flex');
             screenStart.classList.remove('hidden');
-            dragHint.classList.add('opacity-0');
             mobilePad.classList.add('hidden');
             mobilePad.classList.remove('flex');
             stunIndicator.classList.remove('scale-100');
             stunIndicator.classList.add('scale-0');
         }
 
-        btnPlayDrag.addEventListener('click', () => startGame('drag'));
-        btnPlayButtons.addEventListener('click', () => startGame('buttons'));
-        btnVictoryRetry.addEventListener('click', () => startGame(controlMode));
+        btnPlayStart.addEventListener('click', () => startGame());
+        btnVictoryRetry.addEventListener('click', () => startGame());
 
         window.onload = function() {
             canvas.width = GAME_WIDTH;
